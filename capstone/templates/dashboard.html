@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multilayer Vault - Dashboard</title>
+    <style>
+        :root {
+            --primary: #9c27b0;
+            --secondary: #00bcd4;
+            --bg-dark: #0f172a;
+            --bg-panel: #1e293b;
+            --text-light: #f8fafc;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav {
+            background-color: #0b1120;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #334155;
+        }
+
+        .nav h1 {
+            margin: 0;
+            color: var(--secondary);
+            font-size: 1.5rem;
+        }
+
+        .logout {
+            color: #ef4444;
+            text-decoration: none;
+            font-weight: bold;
+            padding: 0.5rem 1rem;
+            border: 1px solid #ef4444;
+            border-radius: 4px;
+            transition: 0.2s;
+        }
+
+        .logout:hover {
+            background-color: #ef4444;
+            color: white;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            justify-content: center;
+        }
+
+        .tab-link {
+            width: auto;
+            background: #1e293b;
+            color: #94a3b8;
+            border: 1px solid #334155;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0;
+        }
+
+        .tab-link:hover {
+            color: #f8fafc;
+            border-color: var(--secondary);
+            background: #1e293b;
+            opacity: 1;
+        }
+
+        .tab-link.active {
+            background: linear-gradient(135deg, var(--primary), #7b1fa2);
+            color: #f8fafc;
+            border-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .panel {
+            background-color: var(--bg-panel);
+            border-radius: 12px;
+            padding: 2rem;
+            border: 1px solid #334155;
+        }
+
+        .panel h2 {
+            margin-top: 0;
+            color: var(--secondary);
+            border-bottom: 1px solid #334155;
+            padding-bottom: 0.75rem;
+            font-size: 1.3rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 6px;
+            border: 1px solid #475569;
+            background-color: #0f172a;
+            color: white;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        button {
+            width: 100%;
+            padding: 0.875rem;
+            border-radius: 6px;
+            border: none;
+            background: linear-gradient(135deg, var(--primary), #7b1fa2);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 0.5rem;
+            font-size: 1rem;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .status {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 6px;
+            display: none;
+        }
+
+        .success {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .error {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .list-container {
+            margin-top: 1.5rem;
+        }
+
+        .list-header {
+            font-size: 1.1rem;
+            color: #e2e8f0;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .list-item {
+            background-color: #0f172a;
+            border: 1px solid #334155;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.2s;
+        }
+
+        .list-item:hover {
+            border-color: var(--secondary);
+            background-color: #1e293b;
+            transform: translateY(-1px);
+        }
+
+        .item-title {
+            font-weight: bold;
+            color: #38bdf8;
+            font-size: 1.05rem;
+        }
+
+        .item-subtitle {
+            color: #94a3b8;
+            font-size: 0.85rem;
+            margin-top: 4px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.85);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-content {
+            background: var(--bg-panel);
+            padding: 2.5rem;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 450px;
+            border: 1px solid var(--secondary);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="nav">
+        <h1>Multilayer Vault Core</h1>
+        <div style="display: flex; align-items: center; gap: 20px;">
+            <span style="color: #94a3b8; font-weight: 500;">Logged in as: <span style="color: #fff">{{ username
+                    }}</span></span>
+            <a href="/api/logout" class="logout">Logout</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab-link active" onclick="openTab(event, 'msg-tab')">🔒 Secure Messages</button>
+            <button class="tab-link" onclick="openTab(event, 'cred-tab')">🔑 Secure Credentials</button>
+        </div>
+
+        <!-- MODULE 1: Secure Messages -->
+        <div id="msg-tab" class="panel tab-content active">
+            <h2>🔒 Module 1: Secure Messages</h2>
+            <p style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 1.5rem;">Encrypt completely private notes and
+                messages safely using ChaCha20-Poly1305.</p>
+
+            <form id="msgForm">
+                <div class="form-group"><label>Message Header / Title</label><input type="text" id="msg_title" required
+                        placeholder="e.g. Bank Recovery Keys"></div>
+                <div class="form-group"><label>Secret Message Body</label><textarea id="msg_content" rows="4" required
+                        placeholder="Enter the strictly confidential data here..."></textarea></div>
+                <div class="form-group"><label>Confirm Master Password to Encrypt</label><input type="password"
+                        id="msg_mp" required></div>
+                <!-- We also need DOB silently or via prompt for User Key derivation logic (we updated backend to not need it from frontend anymore except inside login step) -->
+                <button type="submit">Encrypt & Store Message</button>
+                <div id="msgStatus" class="status"></div>
+            </form>
+
+            <div class="list-container">
+                <div class="list-header">📥 View Messages</div>
+                {% if not messages %}
+                <div
+                    style="text-align:center; padding: 2rem; border: 1px dashed #334155; border-radius: 8px; color: #64748b;">
+                    No encrypted messages.</div>
+                {% endif %}
+                {% for m in messages %}
+                <div class="list-item" onclick="openModal('msg', {{ m.id }}, '{{ m.title }}')">
+                    <div>
+                        <div class="item-title">{{ m.title }}</div>
+                        <div class="item-subtitle">Encrypted Message Packet</div>
+                    </div>
+                    <span
+                        style="background: #334155; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; font-family: monospace;">ID:
+                        {{ m.id }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- MODULE 2: Secure Credentials -->
+        <div id="cred-tab" class="panel tab-content">
+            <h2>🔑 Module 2: Secure Credentials</h2>
+            <p style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 1.5rem;">Store passwords with Shamir's Secret
+                Sharing key splitting mechanics.</p>
+
+            <form id="credForm">
+                <div class="form-group"><label>Website / Application Name</label><input type="text" id="cred_site"
+                        required placeholder="e.g. GitHub.com"></div>
+                <div class="form-group"><label>Login ID / Username</label><input type="text" id="cred_user" required
+                        placeholder="e.g. johndoe@gmail.com"></div>
+                <div class="form-group"><label>Password to Store</label><input type="password" id="cred_pass" required
+                        placeholder="The password corresponding to this website"></div>
+                <div class="form-group"><label>Confirm Master Password to Split Key</label><input type="password"
+                        id="cred_mp" required></div>
+                <button type="submit" style="background: linear-gradient(135deg, var(--secondary), #0284c7);">Encrypt
+                    Credential Data</button>
+                <div id="credStatus" class="status"></div>
+            </form>
+
+            <div class="list-container">
+                <div class="list-header">📦 Retrieve Passwords</div>
+                {% if not credentials %}
+                <div
+                    style="text-align:center; padding: 2rem; border: 1px dashed #334155; border-radius: 8px; color: #64748b;">
+                    No website credentials stored.</div>
+                {% endif %}
+                {% for c in credentials %}
+                <div class="list-item" onclick="openModal('cred', {{ c.id }}, '{{ c.website }}')">
+                    <div>
+                        <div class="item-title">{{ c.website }}</div>
+                        <div class="item-subtitle">{{ c.login_username }}</div>
+                    </div>
+                    <span
+                        style="background: #334155; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; font-family: monospace;">ID:
+                        {{ c.id }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Decryption Modal -->
+    <div id="decryptModal" class="modal">
+        <div class="modal-content">
+            <h3 id="modalTitle"
+                style="margin-top:0; color:var(--secondary); border-bottom:1px solid #334155; padding-bottom:10px;">
+                Decrypt Item</h3>
+            <p style="font-size: 0.9rem; color: #94a3b8; margin-bottom: 1.5rem;">The cryptography engine requires your
+                Master Password to mathematically reconstruct the master key for ChaCha20 decryption.</p>
+
+            <form id="decryptForm">
+                <input type="hidden" id="modalType">
+                <input type="hidden" id="modalId">
+                <div class="form-group">
+                    <label>Master Password</label>
+                    <input type="password" id="modalMP" required
+                        placeholder="Required for Cryptographic Authentication">
+                </div>
+                <button type="submit" style="background:var(--success)">Decrypt & Reconstruct</button>
+                <div id="modalStatus" class="status"></div>
+                <button type="button" onclick="closeModal()"
+                    style="background:transparent; border:1px solid #475569; margin-top:10px; color: #e2e8f0;">Cancel /
+                    Close View</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openTab(evt, tabId) {
+            const tabs = document.querySelectorAll('.tab-content');
+            tabs.forEach(tab => tab.classList.remove('active'));
+
+            const tabLinks = document.querySelectorAll('.tab-link');
+            tabLinks.forEach(link => link.classList.remove('active'));
+
+            document.getElementById(tabId).classList.add('active');
+            evt.currentTarget.classList.add('active');
+            localStorage.setItem('activeTab', tabId);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const activeTab = localStorage.getItem('activeTab') || 'msg-tab';
+            const targetTab = document.getElementById(activeTab);
+            if (targetTab) {
+                const tabs = document.querySelectorAll('.tab-content');
+                tabs.forEach(tab => tab.classList.remove('active'));
+
+                const tabLinks = document.querySelectorAll('.tab-link');
+                tabLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('onclick').includes(activeTab)) {
+                        link.classList.add('active');
+                    }
+                });
+
+                targetTab.classList.add('active');
+            }
+        });
+
+        function openModal(type, id, title) {
+            document.getElementById('modalType').value = type;
+            document.getElementById('modalId').value = id;
+            document.getElementById('modalTitle').innerText = 'Decrypt: ' + title;
+            document.getElementById('decryptModal').style.display = 'flex';
+            document.getElementById('modalMP').value = '';
+            document.getElementById('modalStatus').style.display = 'none';
+
+            if (document.getElementById('sensData')) document.getElementById('sensData').remove();
+            document.getElementById('modalMP').focus();
+        }
+
+        function closeModal() {
+            document.getElementById('decryptModal').style.display = 'none';
+            if (document.getElementById('sensData')) document.getElementById('sensData').remove();
+        }
+
+        // Add Message
+        document.getElementById('msgForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const stat = document.getElementById('msgStatus');
+            const btn = e.target.querySelector('button');
+            btn.disabled = true; btn.innerText = "Encrypting...";
+
+            try {
+                const res = await fetch('/api/message', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        title: document.getElementById('msg_title').value,
+                        content: document.getElementById('msg_content').value,
+                        master_password: document.getElementById('msg_mp').value
+                    })
+                });
+                const data = await res.json();
+                stat.style.display = 'block';
+                if (data.success) { stat.className = 'status success'; stat.innerText = data.message; setTimeout(() => window.location.reload(), 1000); }
+                else { stat.className = 'status error'; stat.innerText = data.error; btn.disabled = false; btn.innerText = "Encrypt & Store Message"; }
+            } catch (err) {
+                stat.style.display = 'block'; stat.className = 'status error'; stat.innerText = err.message; btn.disabled = false; btn.innerText = "Encrypt & Store Message";
+            }
+        });
+
+        // Add Credential
+        document.getElementById('credForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const stat = document.getElementById('credStatus');
+            const btn = e.target.querySelector('button');
+            btn.disabled = true; btn.innerText = "Splitting Key & Encrypting...";
+
+            try {
+                const res = await fetch('/api/credential', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        website: document.getElementById('cred_site').value,
+                        login_username: document.getElementById('cred_user').value,
+                        password: document.getElementById('cred_pass').value,
+                        master_password: document.getElementById('cred_mp').value
+                    })
+                });
+                const data = await res.json();
+                stat.style.display = 'block';
+                if (data.success) { stat.className = 'status success'; stat.innerText = data.message; setTimeout(() => window.location.reload(), 1000); }
+                else { stat.className = 'status error'; stat.innerText = data.error; btn.disabled = false; btn.innerText = "Encrypt Credential Data"; }
+            } catch (err) {
+                stat.style.display = 'block'; stat.className = 'status error'; stat.innerText = err.message; btn.disabled = false; btn.innerText = "Encrypt Credential Data";
+            }
+        });
+
+        // Decrypt Action inside Modal
+        document.getElementById('decryptForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const stat = document.getElementById('modalStatus');
+            const type = document.getElementById('modalType').value;
+            const id = document.getElementById('modalId').value;
+            const mp = document.getElementById('modalMP').value;
+            const btn = e.target.querySelector('button[type="submit"]');
+
+            btn.disabled = true; btn.innerText = "Authenticating & Validating MAC...";
+            stat.style.display = 'none';
+            if (document.getElementById('sensData')) document.getElementById('sensData').remove();
+
+            try {
+                const url = type === 'msg' ? `/api/message/${id}` : `/api/credential/${id}`;
+                const res = await fetch(url, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ master_password: mp })
+                });
+                const data = await res.json();
+                stat.style.display = 'block';
+                if (data.success) {
+                    stat.className = 'status success';
+
+                    let resultLabel = type === 'msg' ? "Decrypted Note:" : "Decrypted Password:";
+
+                    stat.innerHTML = `<strong>✅ Decryption Successful:</strong><br><br>
+                <div style="color: #94a3b8; font-size: 0.8rem; margin-bottom: 5px;">${resultLabel}</div>
+                <div id="sensData" style="font-family:monospace; background:#000; padding:15px; border-radius:6px; color:#10b981; word-break:break-all; font-size:1.1rem; border: 1px solid #10b981;">
+                    ${data.content || data.password}
+                </div>`;
+                    btn.style.display = 'none'; // Hide authenticate button on success
+                    document.getElementById('modalMP').style.display = 'none'; // Hide input
+                    e.target.querySelector('label').style.display = 'none';
+                }
+                else {
+                    stat.className = 'status error'; stat.innerText = data.error;
+                    btn.disabled = false; btn.innerText = "Decrypt & Reconstruct";
+                }
+            } catch (err) {
+                stat.style.display = 'block'; stat.className = 'status error'; stat.innerText = err.message;
+                btn.disabled = false; btn.innerText = "Decrypt & Reconstruct";
+            }
+        });
+    </script>
+
+</body>
+
+</html>

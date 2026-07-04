@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multilayer Secure Vault</title>
+    <style>
+        :root {
+            --primary: #9c27b0;
+            --primary-dark: #7b1fa2;
+            --secondary: #00bcd4;
+            --bg-dark: #0f172a;
+            --bg-panel: #1e293b;
+            --text-light: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            margin-top: 2rem;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid #334155;
+        }
+        
+        .header h1 {
+            color: var(--secondary);
+            margin: 0;
+            font-size: 2.5rem;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background-color: var(--bg-panel);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border: 1px solid #334155;
+        }
+
+        .panel-header {
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .panel-header h2 {
+            margin: 0;
+            font-size: 1.25rem;
+            color: var(--text-light);
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        
+        input {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 6px;
+            border: 1px solid #475569;
+            background-color: #0f172a;
+            color: white;
+            font-family: inherit;
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        button {
+            width: 100%;
+            padding: 0.875rem;
+            border-radius: 6px;
+            border: none;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.1s;
+            margin-top: 1rem;
+        }
+        
+        button:hover {
+            opacity: 0.9;
+        }
+        
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button.btn-retrieve {
+            background: linear-gradient(135deg, var(--secondary), #0284c7);
+        }
+
+        .status-box {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 6px;
+            display: none;
+            font-size: 0.9rem;
+            word-wrap: break-word;
+        }
+        
+        .status-success {
+            background-color: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+        
+        .status-error {
+            background-color: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+        }
+
+        .vault-list {
+            margin-top: 1.5rem;
+        }
+        
+        .vault-item {
+            background-color: #0f172a;
+            border: 1px solid #334155;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .vault-item-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        
+        .vault-website {
+            font-weight: 600;
+            color: white;
+        }
+        
+        .vault-username {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .vault-id-badge {
+            background-color: #334155;
+            color: #94a3b8;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-family: monospace;
+        }
+        
+        .log-terminal {
+            margin-top: 2rem;
+            background-color: #000;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: monospace;
+            font-size: 0.85rem;
+            height: 200px;
+            overflow-y: auto;
+            color: #34d399;
+        }
+        .log-line {
+            margin-bottom: 4px;
+            border-bottom: 1px solid #1e293b;
+            padding-bottom: 2px;
+        }
+        .log-time {
+            color: #64748b;
+            margin-right: 8px;
+        }
+        .log-module {
+            color: #c084fc;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Secure Vault Dashboard</h1>
+        <p>XChaCha20-Poly1305 Encryption & Shamir Secret Sharing Engine</p>
+    </div>
+
+    <div class="dashboard-grid">
+        <!-- Panel 1: Store Credential -->
+        <div class="panel">
+            <div class="panel-header">
+                <svg width="24" height="24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0110 0v4"></path></svg>
+                <h2>Store Credential (Encrypt)</h2>
+            </div>
+            
+            <form id="storeForm">
+                <div class="form-group">
+                    <label>Website / Application</label>
+                    <input type="text" id="store_website" required placeholder="e.g. GitHub">
+                </div>
+                <div class="form-group">
+                    <label>Username / Email</label>
+                    <input type="text" id="store_username" required placeholder="user@example.com">
+                </div>
+                <div class="form-group">
+                    <label>Password to Protect</label>
+                    <input type="password" id="store_password" required placeholder="Your secret password">
+                </div>
+                <div class="form-group">
+                    <label>Master Vault Password</label>
+                    <input type="password" id="store_master" required placeholder="Required for key generation">
+                </div>
+                <button type="submit">Encrypt & Store in Vault</button>
+            </form>
+            
+            <div id="storeStatus" class="status-box"></div>
+        </div>
+
+        <!-- Panel 2: Retrieve Credential -->
+        <div class="panel">
+            <div class="panel-header">
+                <svg width="24" height="24" fill="none" stroke="var(--secondary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 11-7.778 7.778 5.5 5.5 0 017.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg>
+                <h2>Retrieve Credential (Decrypt)</h2>
+            </div>
+            
+            <div class="form-group">
+                <label>Select Credential to Retrieve</label>
+                <div class="vault-list" id="vaultList">
+                    <!-- Populated by backend -->
+                    {% if not credentials %}
+                        <div style="color: var(--text-muted); font-size: 0.9rem; text-align: center; padding: 1rem; border: 1px dashed #334155; border-radius: 6px;">
+                            Vault is Empty. Store a credential to see it here.
+                        </div>
+                    {% endif %}
+                    
+                    {% for cred in credentials %}
+                    <div class="vault-item" onclick="selectCredential({{ cred.id }})" style="cursor: pointer; transition: background 0.2s;" id="item-{{ cred.id }}">
+                        <div class="vault-item-info">
+                            <span class="vault-website">{{ cred.website }}</span>
+                            <span class="vault-username">{{ cred.username }}</span>
+                        </div>
+                        <span class="vault-id-badge">ID: {{ cred.id }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <form id="retrieveForm" style="margin-top: 1.5rem; display: none;">
+                <input type="hidden" id="retrieve_id">
+                <div class="form-group">
+                    <label>Confirm Master Password to Decrypt Vault Item #<span id="display_id"></span></label>
+                    <input type="password" id="retrieve_master" required placeholder="Enter Master Password">
+                </div>
+                <button type="submit" class="btn-retrieve">Reconstruct Key & Decrypt</button>
+            </form>
+
+            <div id="retrieveStatus" class="status-box"></div>
+        </div>
+    </div>
+    
+    <div class="panel" style="margin-top: 2rem;">
+        <div class="panel-header" style="margin-bottom: 0;">
+            <svg width="24" height="24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+            <h2>Cryptographic Operation Logs</h2>
+        </div>
+        <div class="log-terminal" id="logTerminal">
+            <div class="log-line"><span class="log-time">[System]</span> Vault Interface Initialized. Waiting for operations...</div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    function addLog(module, message) {
+        const terminal = document.getElementById('logTerminal');
+        const time = new Date().toLocaleTimeString();
+        const div = document.createElement('div');
+        div.className = 'log-line';
+        div.innerHTML = `<span class="log-time">[${time}]</span> <span class="log-module">[${module}]</span> ${message}`;
+        terminal.appendChild(div);
+        terminal.scrollTop = terminal.scrollHeight;
+    }
+
+    // --- Store Credential ---
+    document.getElementById('storeForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const website = document.getElementById('store_website').value;
+        const username = document.getElementById('store_username').value;
+        const password = document.getElementById('store_password').value;
+        const master = document.getElementById('store_master').value;
+        const statusBox = document.getElementById('storeStatus');
+        const btn = e.target.querySelector('button');
+        
+        btn.disabled = true;
+        btn.innerText = "Encrypting...";
+        statusBox.style.display = 'none';
+        statusBox.className = 'status-box';
+        
+        addLog('Module 1', 'Deriving dynamic PBKDF2 Master Key from input...');
+        
+        setTimeout(async () => {
+            try {
+                addLog('Module 2', `Splitting Encrypted Key into Secret Shares (2-of-3 Threshold)...`);
+                addLog('Module 2', `Encrypting plaintext using XChaCha20-Poly1305...`);
+                
+                const response = await fetch('/api/store', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ website, username, password, master_password: master })
+                });
+                
+                const result = await response.json();
+                
+                addLog('Module 3', `Saving ciphertext and separated key shares to Vault database...`);
+                
+                statusBox.style.display = 'block';
+                if (result.success) {
+                    statusBox.classList.add('status-success');
+                    statusBox.innerHTML = `<strong>Success:</strong> ${result.message}`;
+                    e.target.reset();
+                    // Refetch list via page reload for simplicity
+                    addLog('System', `Credential ID ${result.cred_id} stored safely.`);
+                    setTimeout(() => window.location.reload(), 1500);
+                } else {
+                    statusBox.classList.add('status-error');
+                    statusBox.innerHTML = `<strong>Error:</strong> ${result.error}`;
+                    addLog('System', `Encryption Failed: ${result.error}`);
+                }
+            } catch (error) {
+                statusBox.style.display = 'block';
+                statusBox.classList.add('status-error');
+                statusBox.innerHTML = `<strong>Connection Error:</strong> ${error.message}`;
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Encrypt & Store in Vault";
+            }
+        }, 800);
+    });
+
+    // --- Select Credential from List ---
+    let selectedId = null;
+    function selectCredential(id) {
+        // Reset styles
+        document.querySelectorAll('.vault-item').forEach(item => {
+            item.style.borderColor = '#334155';
+            item.style.backgroundColor = '#0f172a';
+        });
+        
+        // Highlight selection
+        const item = document.getElementById(`item-${id}`);
+        item.style.borderColor = 'var(--secondary)';
+        item.style.backgroundColor = 'rgba(0, 188, 212, 0.1)';
+        
+        // Show form
+        document.getElementById('retrieveForm').style.display = 'block';
+        document.getElementById('retrieve_id').value = id;
+        document.getElementById('display_id').innerText = id;
+        document.getElementById('retrieveStatus').style.display = 'none';
+        
+        selectedId = id;
+        addLog('System', `Selected Vault Item ID ${id} for Decryption.`);
+    }
+
+    // --- Retrieve Credential ---
+    document.getElementById('retrieveForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const credId = document.getElementById('retrieve_id').value;
+        const master = document.getElementById('retrieve_master').value;
+        const statusBox = document.getElementById('retrieveStatus');
+        const btn = e.target.querySelector('button');
+        
+        btn.disabled = true;
+        btn.innerText = "Decrypting...";
+        statusBox.style.display = 'none';
+        statusBox.className = 'status-box';
+        
+        addLog('Module 1', `Deriving comparison key to validate Master Password...`);
+        
+        setTimeout(async () => {
+            try {
+                addLog('Module 3', `Fetching Secret Shares and XChaCha20 Ciphertext from Vault...`);
+                
+                const response = await fetch('/api/retrieve', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ cred_id: credId, master_password: master })
+                });
+                
+                const result = await response.json();
+                
+                statusBox.style.display = 'block';
+                if (result.success) {
+                    addLog('Module 2', `Reconstructing exact Master Key using Secret Sharing...`);
+                    addLog('Module 2', `Validating MAC and Decrypting Credential...`);
+                    
+                    statusBox.classList.add('status-success');
+                    statusBox.innerHTML = `
+                        <strong>✅ Decryption Successful!</strong><br><br>
+                        <div style="background: rgba(0,0,0,0.2); padding: 10px; border-radius: 4px; margin-top: 10px; border: 1px dashed var(--success)">
+                            <div style="margin-bottom: 5px; color:#fff">Website: <strong>${result.website}</strong></div>
+                            <div style="margin-bottom: 5px; color:#fff">Username: <strong>${result.username}</strong></div>
+                            <div style="font-family: monospace; font-size: 1.2rem; background: #000; padding: 5px; color: #10b981;">Password: ${result.password}</div>
+                        </div>
+                    `;
+                    e.target.reset();
+                    addLog('System', `Access granted temporarily. Password shown to user.`);
+                } else {
+                    statusBox.classList.add('status-error');
+                    statusBox.innerHTML = `<strong>Decryption Blocked:</strong> ${result.error}`;
+                    addLog('System', `Access Denied: ${result.error}`);
+                }
+            } catch (error) {
+                statusBox.style.display = 'block';
+                statusBox.classList.add('status-error');
+                statusBox.innerHTML = `<strong>Connection Error:</strong> ${error.message}`;
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Reconstruct Key & Decrypt";
+            }
+        }, 800);
+    });
+</script>
+
+</body>
+</html>
